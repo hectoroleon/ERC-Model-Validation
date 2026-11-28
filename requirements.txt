@@ -2,8 +2,6 @@ numpy
 pandas
 scipy
 matplotlib
-scikit-learn
-pandas-datareader
 yfinance
+requests
 pytest
-jupyter

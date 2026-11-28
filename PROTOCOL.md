@@ -2,7 +2,7 @@
 
 **Project:** An independent validation of the ERC portfolio model
 **Author:** Héctor Ornelas
-**Registered:** 2026-10-16
+**Registered:** 2026-11-01
 **Status:** I committed this file before I downloaded any data. Its commit timestamp can be checked against the timestamps of the data and the results.
 
 This document exists so that the decisions that shape the results are on the record before the results exist.
@@ -235,7 +235,10 @@ Any departure from this protocol is appended below with the date, what changed a
 
 | Date | Deviation | Reason |
 |------|-----------|--------|
-| — | — | — |
+| 2026-11-02 | Yahoo Finance, through yfinance with adjusted closes, replaces Stooq as the price source in §3. The planned comparison between two vendors is replaced by a comparison against the total returns that each issuer publishes for its own fund, together with the internal quality checks in `src/data.py`. | Stooq cannot be reached from a script. The current release of pandas-datareader no longer includes a Stooq reader, and the Stooq CSV endpoint answers scripted requests with a browser verification page instead of data. I did not try to work around that page. |
+| 2026-11-26 | The registration date in the header changes from 2026-10-16 to 2026-11-01. | I drafted this file on 16 October and committed it on 1 November. The commit timestamp is the record that matters, so the header has to agree with it. No data was downloaded before that commit. |
+| 2026-11-27 | The data script is `src/data.py` and not `download_data.py` as §3 says, and the analysis runs from a single script, `src/run.py`, instead of one notebook per phase. | One script is simpler to run from a clean environment and simpler for a reader to check. |
+| 2026-11-27 | The scope is reduced, before any data has been downloaded. The sensitivity grid in §7 is cut to the three covariance estimators at the base case window and rebalancing, run in the development sample. H2 is tested by comparing after-cost Sharpe ratios directly, without the Ledoit-Wolf test or the bootstrap in §9, and the report states that the holdout has little power to separate them. H3 and H5 are deferred to future work. The Value-at-Risk in §9 is reported at one day only. The report is six to eight pages instead of twelve to twenty. | This is my first validation exercise, and the full scope does not fit the time I have before the applications it is meant to support. I am making the cut before any data exists, so it cannot respond to a result. Everything else in this protocol, including the sample split, the base case, the costs, the benchmarks, the process verification, H1, H2 and H4, and the severity rubric, stays as registered. |
 
 ---
 
