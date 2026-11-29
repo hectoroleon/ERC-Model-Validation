@@ -4,6 +4,7 @@
 **Author:** Héctor Ornelas
 **Registered:** 2026-11-01
 **Status:** I committed this file before I downloaded any data. Its commit timestamp can be checked against the timestamps of the data and the results.
+**Scope note:** On 2026-11-27, before any data was downloaded, I reduced the scope of the analysis. Sections 7, 9 and 11 describe the plan as I registered it, and the reduced scope that the analysis actually follows is recorded in section 13.
 
 This document exists so that the decisions that shape the results are on the record before the results exist.
 
@@ -239,6 +240,7 @@ Any departure from this protocol is appended below with the date, what changed a
 | 2026-11-26 | The registration date in the header changes from 2026-10-16 to 2026-11-01. | I drafted this file on 16 October and committed it on 1 November. The commit timestamp is the record that matters, so the header has to agree with it. No data was downloaded before that commit. |
 | 2026-11-27 | The data script is `src/data.py` and not `download_data.py` as §3 says, and the analysis runs from a single script, `src/run.py`, instead of one notebook per phase. | One script is simpler to run from a clean environment and simpler for a reader to check. |
 | 2026-11-27 | The scope is reduced, before any data has been downloaded. The sensitivity grid in §7 is cut to the three covariance estimators at the base case window and rebalancing, run in the development sample. H2 is tested by comparing after-cost Sharpe ratios directly, without the Ledoit-Wolf test or the bootstrap in §9, and the report states that the holdout has little power to separate them. H3 and H5 are deferred to future work. The Value-at-Risk in §9 is reported at one day only. The report is six to eight pages instead of twelve to twenty. | This is my first validation exercise, and the full scope does not fit the time I have before the applications it is meant to support. I am making the cut before any data exists, so it cannot respond to a result. Everything else in this protocol, including the sample split, the base case, the costs, the benchmarks, the process verification, H1, H2 and H4, and the severity rubric, stays as registered. |
+| 2026-11-28 | A noise floor is added to the test of H1. For each holding period I simulate the realized Gini that the same weights would show if the ex-ante covariance were exactly right and constant, with normal returns over a period of the same length and seed 42, and I report the realized Gini against that floor. I also added a short pointer to this section at the top of the document. | The first development run showed a median realized Gini of about 0.33. A covariance estimated from about 21 daily returns is noisy on its own, so part of that dispersion would appear even if the model were perfect, and without a floor H1 would overstate the finding. I made this change in the development sample, before running the holdout. |
 
 ---
 
