@@ -95,12 +95,17 @@ def claim_table(
       happen when realized correlations turn negative and makes a Gini index
       on those shares hard to read
     * noise_floor_gini: the median realized Gini that the same weights would
-      show if the ex-ante covariance were exactly right and did not change,
-      simulated from normal returns over a holding period of the same length.
-      A realized covariance from about 21 days is itself noisy, so the
-      realized Gini is never zero even for a perfect model. The part of the
-      realized Gini above this floor is what H1 can attribute to the
-      covariance actually changing.
+      show if the covariance did not change after the estimation date. It is
+      simulated by drawing, with replacement, as many days as the holding
+      period has from the 252 daily returns used to estimate the covariance,
+      so the simulated returns keep the fat tails and the cross-correlations
+      of the real data. A realized covariance from about 21 days is itself
+      noisy, so the realized Gini is never zero even for a perfect model. The
+      part of the realized Gini above this floor is what H1 can attribute to
+      the covariance actually changing.
+    * noise_floor_gini_normal: the same floor simulated from normal returns
+      with the ex-ante covariance, kept for comparison, because it was the
+      first version of the floor and it ignores fat tails.
     """
     rng = np.random.default_rng(42)
     estimate = ESTIMATORS[estimator]
@@ -130,12 +135,15 @@ def claim_table(
         shares = w * (realized_cov @ w)
         shares = shares / shares.sum()
 
-        floor = []
+        estimation_window = r[est_pos - window + 1: est_pos + 1]
+        floor, floor_normal = [], []
         for _ in range(NOISE_SIMULATIONS):
-            sim = rng.multivariate_normal(np.zeros(n), cov, size=len(held))
-            sim_cov = np.cov(sim.T)
-            s = w * (sim_cov @ w)
+            draw = estimation_window[rng.integers(0, window, size=len(held))]
+            s = w * (np.cov(draw.T) @ w)
             floor.append(erc.gini(np.clip(s / s.sum(), 0, None)))
+            sim = rng.multivariate_normal(np.zeros(n), cov, size=len(held))
+            s = w * (np.cov(sim.T) @ w)
+            floor_normal.append(erc.gini(np.clip(s / s.sum(), 0, None)))
 
         rows.append({
             "trade_date": day,
@@ -145,6 +153,7 @@ def claim_table(
             "exante_gini": erc.gini(erc.risk_shares(w, cov)),
             "realized_gini": erc.gini(np.clip(shares, 0, None)),
             "noise_floor_gini": float(np.median(floor)),
+            "noise_floor_gini_normal": float(np.median(floor_normal)),
             "realized_max_share": float(shares.max()),
             "realized_min_share": float(shares.min()),
             "negative_shares": bool(np.any(shares < 0)),

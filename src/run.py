@@ -119,7 +119,8 @@ def print_summary(sample, perf_rows, claims, base):
     print("Ex-ante Gini, max:              ", f"{claims['exante_gini'].max():.2e}")
     print("Realized Gini, median / p90:    ",
           f"{claims['realized_gini'].median():.3f} / {claims['realized_gini'].quantile(0.9):.3f}")
-    print("Noise floor Gini, median:       ", f"{claims['noise_floor_gini'].median():.3f}")
+    print("Noise floor Gini, median:       ", f"{claims['noise_floor_gini'].median():.3f}"
+          f"  (normal version: {claims['noise_floor_gini_normal'].median():.3f})")
     print("Periods above their noise floor:", int((claims["realized_gini"] > claims["noise_floor_gini"]).sum()))
     print("Periods with a negative share:  ", int(claims["negative_shares"].sum()))
 
