@@ -83,3 +83,14 @@ def test_ledoit_wolf_shrinks_toward_the_identity_and_stays_positive_definite():
     s, lw = cv.sample(x), cv.ledoit_wolf(x)
     assert np.linalg.cond(lw) < np.linalg.cond(s)
     assert np.all(np.linalg.eigvalsh(lw) > 0)
+
+
+def test_last_holding_period_stops_where_the_backtest_stops():
+    from src import metrics
+    r = synthetic_returns(days=900)
+    res = bt.run_backtest(r, bt.erc_strategy, "2011-01-01", "2011-12-31", "ERC")
+    claims = metrics.claim_table(r, res)
+    # the data continues after 2011, so a leak would compute the last noise
+    # floor over hundreds of days, which drives it close to zero
+    assert claims.index[-1] == res.targets.index[-1]
+    assert claims["noise_floor_gini"].iloc[-1] > 0.05

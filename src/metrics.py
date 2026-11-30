@@ -112,6 +112,7 @@ def claim_table(
     idx = returns.index
     r = returns.to_numpy()
     trade_dates = list(result.targets.index)
+    last_pos = idx.get_loc(result.returns.index[-1])
     rows = []
     for k, day in enumerate(trade_dates):
         pos = idx.get_loc(day)
@@ -127,7 +128,8 @@ def claim_table(
         sqp = erc.solve_erc_sqp(cov).weights
         sqp_gap = float(np.max(np.abs(sqp - w)))
 
-        end_pos = idx.get_loc(trade_dates[k + 1]) if k + 1 < len(trade_dates) else len(idx) - 1
+        # the last holding period ends where the backtest ends, not where the data ends
+        end_pos = idx.get_loc(trade_dates[k + 1]) if k + 1 < len(trade_dates) else last_pos
         held = r[pos + 1: end_pos + 1]
         if len(held) < 5:
             continue
