@@ -12,8 +12,6 @@ the issuers publish for their own funds.
 Run from the repository root:
 
     python -m src.data
-
-Author: Ornelas Leon Hector Cesar
 """
 
 from __future__ import annotations
