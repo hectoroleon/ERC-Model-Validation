@@ -12,7 +12,9 @@ from pathlib import Path
 
 import matplotlib
 matplotlib.use("Agg")
+import matplotlib.dates
 import matplotlib.pyplot as plt
+import matplotlib.ticker
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -57,11 +59,11 @@ def figure_realized_balance() -> None:
     ax.set_ylabel("Gini index")
     ax.set_ylim(0, None)
     shade_holdout(ax, claims.index.max())
-    ax.legend(loc="upper right", frameon=False)
+    ax.legend(loc="upper center", bbox_to_anchor=(0.5, -0.12), ncol=2, frameon=False)
     ax.set_title("H1. Risk contributions are equal at each rebalance (Gini = 0) and drift apart during the month",
                  fontsize=9, loc="left")
     fig.tight_layout()
-    fig.savefig(OUT / "fig1_realized_balance.png")
+    fig.savefig(OUT / "fig3_realized_balance.png")
     plt.close(fig)
 
 
@@ -78,7 +80,7 @@ def figure_weights() -> None:
     ax.legend(loc="center left", bbox_to_anchor=(1.0, 0.5), frameon=False)
     ax.set_title("ERC weights at each rebalance, by asset class", fontsize=9, loc="left")
     fig.tight_layout()
-    fig.savefig(OUT / "fig2_erc_weights.png")
+    fig.savefig(OUT / "fig1_erc_weights.png")
     plt.close(fig)
 
 
@@ -101,9 +103,10 @@ def figure_wealth() -> None:
     axes[1].yaxis.set_major_formatter(matplotlib.ticker.PercentFormatter(1.0))
     axes[1].set_title("2022 (H4)", fontsize=9, loc="left")
     axes[1].legend(frameon=False, fontsize=8)
-    axes[1].tick_params(axis="x", labelrotation=45)
+    axes[1].xaxis.set_major_locator(matplotlib.dates.MonthLocator(bymonth=[1, 4, 7, 10]))
+    axes[1].xaxis.set_major_formatter(matplotlib.dates.DateFormatter("%b"))
     fig.tight_layout()
-    fig.savefig(OUT / "fig3_holdout_wealth.png")
+    fig.savefig(OUT / "fig2_holdout_wealth.png")
     plt.close(fig)
 
 
